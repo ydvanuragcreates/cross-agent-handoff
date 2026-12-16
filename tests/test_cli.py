@@ -95,3 +95,25 @@ def test_unknown_destination_rejected(capsys, repo, tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "is_interactive", lambda: True)
     code, _, err = run(capsys, repo, "approve", hid, "--to", "mystery-agent")
     assert code == 2 and "unknown agent" in err
+
+
+def test_list_and_inbox_json_output(capsys, repo, tmp_path):
+    # Empty store: JSON mode prints [] instead of the text message.
+    code, out, _ = run(capsys, repo, "list", "--json")
+    assert code == 0 and json.loads(out) == []
+    code, out, _ = run(capsys, repo, "inbox", "--agent", "codex", "--json")
+    assert code == 0 and json.loads(out) == []
+
+    hid = _checkpoint(capsys, repo, tmp_path)
+
+    code, out, _ = run(capsys, repo, "list", "--json")
+    assert code == 0
+    rows = json.loads(out)
+    assert len(rows) == 1
+    assert rows[0]["handoff_id"] == hid
+    assert rows[0]["status"] == "PENDING_APPROVAL"
+    assert rows[0]["objective"] == "Add rate limiting to the public API"
+
+    # Nothing is delivered to codex yet, so its inbox stays an empty array.
+    code, out, _ = run(capsys, repo, "inbox", "--agent", "codex", "--json")
+    assert code == 0 and json.loads(out) == []
