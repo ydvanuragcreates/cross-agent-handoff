@@ -37,8 +37,19 @@ def render_briefing(pkg: HandoffPackage, drift: DriftReport | None = None, *, cl
     a("2. Open the modified/created files and confirm the described progress is really there.")
     a("3. Do not redo tasks listed as completed unless you find they are broken or missing.")
     a("4. If the checkpoint and the code disagree, trust the code and tell the developer.")
-    a(f"5. When you begin work, run: `{cli} start {hid} --agent {dest}`")
-    a(f"6. When done, run: `{cli} complete {hid} --agent {dest} --summary \"...\"`")
+    a(
+        "5. When you begin work, call the `handoff_start` tool, or without the handoff MCP tools run: "
+        f"`{cli} start {hid} --agent {dest} --session <SESSION>`"
+    )
+    a(
+        "6. When done, call the `handoff_complete` tool, or run: "
+        f"`{cli} complete {hid} --agent {dest} --session <SESSION> --summary \"...\"`"
+    )
+    a("")
+    a(
+        "`<SESSION>` is the session id printed when you resumed this handoff "
+        "(`Acknowledged as ... session <SESSION>`). Only that session may work on it."
+    )
     a("")
 
     if pkg.continuation_instructions:

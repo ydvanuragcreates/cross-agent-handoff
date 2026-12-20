@@ -31,7 +31,12 @@ export function HandoffCenter({ initialTab }: { initialTab?: string }) {
           <h1>Handoff Center</h1>
           <p className="muted">Every handoff in this project, newest first.</p>
         </div>
-        <input className="input search" placeholder="Search objective, id or agent" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="row gap-sm">
+          <input className="input search" placeholder="Search objective, id or agent" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <a className="btn btn-primary" href="#/new">
+            + New handoff
+          </a>
+        </div>
       </header>
       <ErrorNote error={error} />
       <Tabs<Tab>
@@ -48,8 +53,8 @@ export function HandoffCenter({ initialTab }: { initialTab?: string }) {
         <Empty>
           {rows.length === 0 ? (
             <>
-              No handoffs yet. A source agent creates one with <code>handoff checkpoint</code> or the{" "}
-              <code>handoff_checkpoint</code> MCP tool.
+              No handoffs yet. Start one with <a href="#/new">New handoff</a>, or a source agent creates one with{" "}
+              <code>handoff checkpoint</code> or the <code>handoff_checkpoint</code> MCP tool.
             </>
           ) : (
             "No handoffs match."

@@ -137,6 +137,7 @@ A local React app, served by `handoff serve` at `http://127.0.0.1:8765/`:
 
 - **Dashboard:** each agent's availability, version, capabilities, active session, current task and last activity; who owns the project; counts by status; handoffs waiting for your review.
 - **Handoff Center:** pending, in-flight, completed and failed handoffs, with search.
+- **New handoff:** the manual button. Pick the agent that was working, describe where it stopped, and save. The git state is captured and secrets are removed; the handoff then waits for your approval like any other. Needs the approval token.
 - **Review screen:** task, completed and remaining work, next steps, modified files (each marked *confirmed by git*, *claimed, not in git* or *reported only*), a live drift check, decisions, constraints, known issues, tests and validation warnings. The decision panel lets you choose the destination agent, edit the continuation instructions, and approve, reject, cancel, retry delivery, mark failed or reopen, depending on the status.
 - **Execution timeline:** Source agent → Checkpoint → Handoff package → Developer approval → Destination agent → Acknowledgment → Continued execution, showing exactly where a handoff is waiting or where it failed.
 - **Technical inspector:** handoff JSON, agent adapter details and setup commands, checkpoint revisions and approval records with hashes, acknowledgment events, delivery errors and retries, the full audit log, and the redacted diff.
@@ -175,7 +176,7 @@ Codex documents no structured usage-limit event, so for Codex nothing is ever re
 2. **At the limit:** `StopFailure` with `rate_limit` arrives. If Claude already saved a checkpoint, the system **refreshes** it against the current workspace and marks the trigger `usage_limit`, keeping Claude's own words. If not, the system **prepares an automatic checkpoint** from what is reliably known: the git state, the session's first prompt and Claude's last message (kept from the `Stop` hook). It's clearly labelled `AUTO_CHECKPOINT`: written by the system, not the agent.
 3. **Either way the handoff waits in `PENDING_APPROVAL`.** No destination is chosen and nothing is delivered. You review it in `handoff show`, the web UI or the dashboard, exactly like a manual handoff.
 
-Manual handoff (`handoff checkpoint`) still works everywhere, and it's the only path for agents without signals.
+Manual handoff still works everywhere, and it's the only path for agents without signals: **New handoff** in the web UI, or `handoff checkpoint` in a terminal.
 
 ### 16. Setup and policy
 

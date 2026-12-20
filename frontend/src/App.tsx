@@ -5,6 +5,7 @@ import { TokenProvider, useToken } from "./components/Token";
 import { Dashboard } from "./pages/Dashboard";
 import { HandoffCenter } from "./pages/HandoffCenter";
 import { HandoffDetail } from "./pages/HandoffDetail";
+import { NewHandoff } from "./pages/NewHandoff";
 
 function useHashRoute() {
   const parse = () => {
@@ -40,7 +41,8 @@ function Shell() {
   const section = parts[0] ?? "";
 
   let page;
-  if (section === "handoffs" && parts[1]) page = <HandoffDetail key={parts[1]} id={parts[1]} initialTab={parts[2]} />;
+  if (section === "new") page = <NewHandoff />;
+  else if (section === "handoffs" && parts[1]) page = <HandoffDetail key={parts[1]} id={parts[1]} initialTab={parts[2]} />;
   else if (section === "handoffs") page = <HandoffCenter key={query.get("tab") ?? ""} initialTab={query.get("tab") ?? undefined} />;
   else page = <Dashboard />;
 
@@ -63,6 +65,9 @@ function Shell() {
           <a href="#/handoffs" className={section === "handoffs" ? "active" : ""}>
             Handoffs
             {!!pending.data && <span className="nav-count">{pending.data}</span>}
+          </a>
+          <a href="#/new" className={section === "new" ? "active" : ""}>
+            + New handoff
           </a>
         </nav>
         <div className="sidebar-foot">

@@ -210,6 +210,16 @@ export interface UsageSummary {
   policy: { warn_at_percent: number; auto_checkpoint_on_limit: boolean; nudge_agent: boolean };
 }
 
+/** What the developer fills in for a manual handoff (a subset of CheckpointInput). */
+export interface ManualCheckpoint {
+  objective: string;
+  summary: string;
+  completed_tasks: string[];
+  pending_tasks: string[];
+  next_steps: string[];
+  constraints: string[];
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -281,6 +291,7 @@ export const api = {
   diff: (id: string) => request<string | undefined>(`/api/handoffs/${id}/diff`),
   resumePrompt: (id: string) => request<{ agent: string | null; prompt: string | null }>(`/api/handoffs/${id}/resume-prompt`),
 
+  createManual: (body: { source_agent: string; input: ManualCheckpoint }) => post<HandoffSummary>("/api/handoffs/manual", body),
   approve: (id: string, body: { destination_agent: string; continuation_instructions: string | null; reviewed_revision: number }) =>
     post<HandoffSummary>(`/api/handoffs/${id}/approve`, { ...body, dispatch: true }),
   reject: (id: string, reason: string | null) => post<HandoffSummary>(`/api/handoffs/${id}/reject`, { reason }),

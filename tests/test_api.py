@@ -41,6 +41,32 @@ def test_approval_requires_developer_token(client, repo):
     assert client.get(f"/api/handoffs/{h['handoff_id']}").json()["summary"]["status"] == "PENDING_APPROVAL"
 
 
+def test_developer_starts_manual_handoff_from_ui(client, repo):
+    """The plan's manual button: needs the token, captures git, and still
+    waits for approval rather than going anywhere."""
+    (repo / "app" / "main.py").write_text("x = 3\n", encoding="utf-8")
+    body = {
+        "source_agent": "codex",
+        "input": {"objective": "Finish the parser", "summary": "half done", "pending_tasks": ["tests"], "next_steps": ["run pytest"]},
+    }
+    assert client.post("/api/handoffs/manual", json=body).status_code == 401
+    assert client.get("/api/handoffs").json() == []
+
+    r = client.post("/api/handoffs/manual", json=body, headers={"X-Approval-Token": TOKEN})
+    assert r.status_code == 201, r.text
+    s = r.json()
+    assert s["status"] == "PENDING_APPROVAL" and s["trigger"] == "manual"
+    assert s["source_agent"]["agent"] == "codex" and s["destination_agent"] is None
+
+    detail = client.get(f"/api/handoffs/{s['handoff_id']}").json()
+    assert "app/main.py" in [c["path"] for c in detail["package"]["workspace"]["changes"]]
+    created = client.get(f"/api/handoffs/{s['handoff_id']}/events").json()[0]
+    assert created["kind"] == "created" and created["actor"] == "developer:ui"
+
+    bad = body | {"source_agent": "mystery"}
+    assert client.post("/api/handoffs/manual", json=bad, headers={"X-Approval-Token": TOKEN}).status_code == 422
+
+
 def test_approve_and_dispatch_via_api(client, repo):
     h = _create(client, repo)
     r = client.post(

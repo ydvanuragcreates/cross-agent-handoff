@@ -140,3 +140,11 @@ describe("usage helpers", () => {
     expect(actionLabel(null)).toBe("recorded");
   });
 });
+
+describe("manual handoff form", () => {
+  it("turns a textarea into one item per non-empty line", async () => {
+    const { lines } = await import("./pages/NewHandoff");
+    expect(lines("  write tests \n\n\r\nfix bug\n  ")).toEqual(["write tests", "fix bug"]);
+    expect(lines("")).toEqual([]);
+  });
+});

@@ -90,6 +90,27 @@ def test_full_cli_flow(capsys, repo, tmp_path, monkeypatch):
         assert kind in out
 
 
+def test_briefing_commands_work_as_written(capsys, repo, tmp_path, monkeypatch):
+    """The receiving agent follows the briefing literally, so its start and
+    complete commands must run once <SESSION> is filled in."""
+    hid = _checkpoint(capsys, repo, tmp_path)
+    monkeypatch.setattr(cli, "is_interactive", lambda: True)
+    monkeypatch.setattr(cli, "prompt", lambda _: hid[:8])
+    assert run(capsys, repo, "approve", hid, "--to", "codex")[0] == 0
+
+    code, out, _ = run(capsys, repo, "resume", "--agent", "codex")
+    assert code == 0
+    session = re.search(r"Acknowledged as codex session (\S+?)\.", out).group(1)
+    commands = re.findall(r"`handoff ((?:start|complete) [^`]+)`", out)
+    assert [c.split()[0] for c in commands] == ["start", "complete"]
+
+    for command in commands:
+        argv = command.replace("<SESSION>", session).replace('"..."', "done").split()
+        code, out, err = run(capsys, repo, *argv)
+        assert code == 0, (command, err)
+    assert "COMPLETED" in out
+
+
 def test_unknown_destination_rejected(capsys, repo, tmp_path, monkeypatch):
     hid = _checkpoint(capsys, repo, tmp_path)
     monkeypatch.setattr(cli, "is_interactive", lambda: True)

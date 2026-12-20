@@ -50,6 +50,16 @@ class CreateHandoffRequest(BaseModel):
     input: CheckpointInput
 
 
+class ManualHandoffRequest(BaseModel):
+    """The developer starts a handoff from the UI (the plan's "manual button"),
+    for agents without a usage-limit signal or whenever they choose to switch.
+    The workspace is still captured from git; nothing here runs a command."""
+
+    model_config = ConfigDict(extra="forbid")
+    source_agent: str
+    input: CheckpointInput
+
+
 class ApproveRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     destination_agent: str
@@ -173,6 +183,12 @@ def create_app(
         return svc.create_handoff(
             req.input, source, req.trigger, actor=f"api:{source.agent}", idempotency_key=req.idempotency_key
         )
+
+    @app.post("/api/handoffs/manual", response_model=HandoffSummary, status_code=201)
+    def create_manual(req: ManualHandoffRequest, actor: Developer):
+        # Lands in PENDING_APPROVAL like any other handoff: starting one is not
+        # approving it, and no destination is chosen here.
+        return svc.create_handoff(req.input, resolve_agent(req.source_agent), HandoffTrigger.MANUAL, actor=actor)
 
     @app.get("/api/handoffs/{handoff_id}", response_model=HandoffDetailResponse)
     def detail(handoff_id: str):
