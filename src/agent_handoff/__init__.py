@@ -5,4 +5,4 @@ secret-free handoff, and delivers it to another coding agent only after the
 developer explicitly approves.
 """
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
