@@ -25,6 +25,12 @@ function useHashRoute() {
   return route;
 }
 
+/** Last folder of the project path; the full path stays in the tooltip. */
+export function projectName(path: string | undefined): string {
+  if (!path) return "…";
+  return path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || path;
+}
+
 export function App() {
   return (
     <TokenProvider>
@@ -66,17 +72,20 @@ function Shell() {
             Handoffs
             {!!pending.data && <span className="nav-count">{pending.data}</span>}
           </a>
-          <a href="#/new" className={section === "new" ? "active" : ""}>
-            + New handoff
-          </a>
         </nav>
+        <a href="#/new" className={`btn btn-primary nav-cta ${section === "new" ? "active" : ""}`}>
+          + New handoff
+        </a>
         <div className="sidebar-foot">
-          <div className="small muted">Project</div>
-          <div className="mono small project-path" title={health.data?.project}>
-            {health.error ? <span className="text-danger">server unreachable</span> : (health.data?.project ?? "…")}
+          <div className="project" title={health.data?.project}>
+            <span className={`dot ${health.error ? "dot-danger" : health.data ? "dot-ok" : "dot-idle"}`} />
+            <span className="project-text">
+              <span className="small muted">{health.error ? "Server unreachable" : "Project"}</span>
+              <span className="project-name">{projectName(health.data?.project)}</span>
+            </span>
           </div>
           <button className="btn btn-ghost btn-sm" onClick={() => (token.token ? token.clear() : token.open())}>
-            {token.token ? "🔓 Lock (forget token)" : "🔒 Enter developer token"}
+            {token.token ? "🔓 Unlocked · forget token" : "🔒 Enter developer token"}
           </button>
         </div>
       </aside>

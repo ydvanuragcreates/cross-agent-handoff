@@ -12,7 +12,7 @@ import {
   windowLabel,
 } from "../format";
 import { navigate, usePoll } from "../hooks";
-import { Card, Chip, Empty, ErrorNote, StatusBadge } from "../components/ui";
+import { Card, Chip, Empty, ErrorNote, Route, StatusBadge } from "../components/ui";
 
 const CAP_LABEL: Record<string, string> = {
   mailbox: "Mailbox",
@@ -159,9 +159,10 @@ export function HandoffList({ rows }: { rows: HandoffSummary[] }) {
             <a href={`#/handoffs/${r.handoff_id}`} onClick={(e) => e.stopPropagation()}>
               {r.objective}
             </a>
-            <span className="muted small">
-              <span className="mono">{shortId(r.handoff_id)}</span> · {r.source_agent.agent} → {r.destination_agent?.agent ?? "destination not chosen"} ·{" "}
-              {timeAgo(r.created_at)}
+            <span className="muted small hlist-meta">
+              <span className="mono">{shortId(r.handoff_id)}</span>
+              <Route source={r.source_agent.agent} destination={r.destination_agent?.agent} />
+              <span>{timeAgo(r.created_at)}</span>
             </span>
           </div>
           <StatusBadge status={r.status} />

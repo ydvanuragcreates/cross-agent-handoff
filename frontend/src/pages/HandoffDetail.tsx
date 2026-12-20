@@ -13,7 +13,7 @@ import { usePoll } from "../hooks";
 import { buildTimeline } from "../timeline";
 import { Timeline } from "../components/Timeline";
 import { useToken } from "../components/Token";
-import { Card, Chip, Code, CopyButton, Empty, ErrorNote, Field, JsonView, StatusBadge, Tabs } from "../components/ui";
+import { Card, Chip, Code, CopyButton, Empty, ErrorNote, Field, JsonView, Route, StatusBadge, Tabs } from "../components/ui";
 
 type Tab = "review" | "timeline" | "inspector";
 
@@ -28,7 +28,7 @@ export function HandoffDetail({ id, initialTab }: { id: string; initialTab?: str
     return (
       <div className="page">
         <a href="#/handoffs" className="back">
-          ← Handoff Center
+          ← Handoffs
         </a>
         <ErrorNote error={detail.error} />
       </div>
@@ -44,7 +44,7 @@ export function HandoffDetail({ id, initialTab }: { id: string; initialTab?: str
   return (
     <div className="page">
       <a href="#/handoffs" className="back">
-        ← Handoff Center
+        ← Handoffs
       </a>
       <header className="page-head detail-head">
         <div>
@@ -54,10 +54,11 @@ export function HandoffDetail({ id, initialTab }: { id: string; initialTab?: str
             <CopyButton text={s.handoff_id} label="Copy id" />
           </div>
           <h1>{s.objective}</h1>
-          <p className="muted">
-            {s.source_agent.agent} → {s.destination_agent?.agent ?? "destination not chosen"} · created {timeAgo(s.created_at)} · revision{" "}
-            {s.checkpoint_revision}
-            {s.status_reason ? ` · ${s.status_reason}` : ""}
+          <p className="muted detail-meta">
+            <Route source={s.source_agent.agent} destination={s.destination_agent?.agent} />
+            <span>created {timeAgo(s.created_at)}</span>
+            <span>revision {s.checkpoint_revision}</span>
+            {s.status_reason && <span>{s.status_reason}</span>}
           </p>
         </div>
       </header>
@@ -523,8 +524,8 @@ function AgentSelect({ agents, value, onChange, source }: { agents: AgentStatus[
       {agents.map((a) => (
         <option key={a.agent} value={a.agent}>
           {a.display_name}
-          {a.agent === source ? " (same as source)" : ""}
-          {a.installed ? "" : " (not installed here; mailbox only)"}
+          {a.agent === source ? " · same as source" : ""}
+          {a.installed ? "" : " · not installed, mailbox only"}
         </option>
       ))}
     </select>

@@ -148,3 +148,12 @@ describe("manual handoff form", () => {
     expect(lines("")).toEqual([]);
   });
 });
+
+describe("sidebar project name", () => {
+  it("shows the last folder of Windows and POSIX paths", async () => {
+    const { projectName } = await import("./App");
+    expect(projectName("D:\\Open Source\\Agent twitter")).toBe("Agent twitter");
+    expect(projectName("/home/me/app/")).toBe("app");
+    expect(projectName(undefined)).toBe("…");
+  });
+});

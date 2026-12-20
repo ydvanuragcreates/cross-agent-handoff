@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api } from "../api";
 import { BUCKETS, bucketOf, countByBucket, formatDate, shortId, timeAgo, type Bucket } from "../format";
 import { navigate, usePoll } from "../hooks";
-import { Empty, ErrorNote, StatusBadge, Tabs } from "../components/ui";
+import { Empty, ErrorNote, Route, StatusBadge, Tabs } from "../components/ui";
 
 type Tab = Bucket | "all";
 
@@ -28,11 +28,18 @@ export function HandoffCenter({ initialTab }: { initialTab?: string }) {
     <div className="page">
       <header className="page-head">
         <div>
-          <h1>Handoff Center</h1>
+          <h1>Handoffs</h1>
           <p className="muted">Every handoff in this project, newest first.</p>
         </div>
-        <div className="row gap-sm">
-          <input className="input search" placeholder="Search objective, id or agent" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="row gap-sm head-actions">
+          <input
+            className="input search"
+            type="search"
+            placeholder="Search objective, id or agent"
+            aria-label="Search handoffs"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
           <a className="btn btn-primary" href="#/new">
             + New handoff
           </a>
@@ -43,31 +50,36 @@ export function HandoffCenter({ initialTab }: { initialTab?: string }) {
         value={tab}
         onChange={setTab}
         tabs={[
-          ...BUCKETS.map((b) => ({ key: b.key as Tab, label: `${b.label} (${counts[b.key]})` })),
-          { key: "all", label: `All (${rows.length})` },
+          ...BUCKETS.map((b) => ({ key: b.key as Tab, label: <TabLabel label={b.label} count={counts[b.key]} /> })),
+          { key: "all", label: <TabLabel label="All" count={rows.length} /> },
         ]}
       />
       {loading && !data ? (
         <Empty>Loading…</Empty>
       ) : visible.length === 0 ? (
-        <Empty>
+        <div className="empty-state">
           {rows.length === 0 ? (
             <>
-              No handoffs yet. Start one with <a href="#/new">New handoff</a>, or a source agent creates one with{" "}
-              <code>handoff checkpoint</code> or the <code>handoff_checkpoint</code> MCP tool.
+              <p className="empty-title">No handoffs yet</p>
+              <p className="muted">
+                Start one yourself, or let an agent create one with <code>handoff checkpoint</code> or the{" "}
+                <code>handoff_checkpoint</code> MCP tool.
+              </p>
+              <a className="btn btn-primary" href="#/new">
+                + New handoff
+              </a>
             </>
           ) : (
-            "No handoffs match."
+            <p className="muted">{q ? `No handoffs match “${query.trim()}”.` : "Nothing in this tab."}</p>
           )}
-        </Empty>
+        </div>
       ) : (
         <div className="table-wrap">
           <table className="table">
             <thead>
               <tr>
-                <th>Handoff</th>
                 <th>Objective</th>
-                <th>Source → destination</th>
+                <th>Agents</th>
                 <th>Status</th>
                 <th>Created</th>
               </tr>
@@ -75,21 +87,24 @@ export function HandoffCenter({ initialTab }: { initialTab?: string }) {
             <tbody>
               {visible.map((r) => (
                 <tr key={r.handoff_id} className="clickable" onClick={() => navigate(`/handoffs/${r.handoff_id}`)}>
-                  <td className="mono">{shortId(r.handoff_id)}</td>
                   <td className="objective">
-                    <a href={`#/handoffs/${r.handoff_id}`} onClick={(e) => e.stopPropagation()}>
+                    <a href={`#/handoffs/${r.handoff_id}`} className="row-title" onClick={(e) => e.stopPropagation()}>
                       {r.objective}
                     </a>
-                    <div className="muted small">trigger: {r.trigger.replace(/_/g, " ")}</div>
+                    <div className="muted small">
+                      <span className="mono">{shortId(r.handoff_id)}</span> · {r.trigger.replace(/_/g, " ")}
+                    </div>
                   </td>
                   <td>
-                    {r.source_agent.agent} → {r.destination_agent?.agent ?? <span className="muted">not chosen</span>}
+                    <Route source={r.source_agent.agent} destination={r.destination_agent?.agent} />
                   </td>
                   <td>
                     <StatusBadge status={r.status} />
-                    {r.status_reason && <div className="muted small">{r.status_reason}</div>}
+                    {r.status_reason && <div className="muted small status-reason">{r.status_reason}</div>}
                   </td>
-                  <td title={formatDate(r.created_at)}>{timeAgo(r.created_at)}</td>
+                  <td className="nowrap muted" title={formatDate(r.created_at)}>
+                    {timeAgo(r.created_at)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -97,5 +112,13 @@ export function HandoffCenter({ initialTab }: { initialTab?: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+function TabLabel({ label, count }: { label: string; count: number }) {
+  return (
+    <>
+      {label} <span className="tab-count">{count}</span>
+    </>
   );
 }

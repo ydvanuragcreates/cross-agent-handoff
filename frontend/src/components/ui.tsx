@@ -6,6 +6,19 @@ export function StatusBadge({ status }: { status: HandoffStatus }) {
   return <span className={`badge tone-${STATUS_TONE[status]}`}>{statusLabel(status)}</span>;
 }
 
+/** "source → destination", the same everywhere a handoff is listed. */
+export function Route({ source, destination }: { source: string; destination?: string | null }) {
+  return (
+    <span className="route">
+      <span className="route-agent">{source}</span>
+      <span className="route-arrow" aria-label="to">
+        →
+      </span>
+      {destination ? <span className="route-agent">{destination}</span> : <span className="muted">not chosen</span>}
+    </span>
+  );
+}
+
 export function Chip({ children, tone = "neutral" }: { children: ReactNode; tone?: string }) {
   return <span className={`chip tone-${tone}`}>{children}</span>;
 }
