@@ -25,6 +25,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import __version__
 from .adapters import all_adapters, default_server_argv, get_adapter
 from .agents import UnknownAgent, resolve_agent
 from .models import AuditEvent, CheckpointInput, DriftReport, HandoffPackage, HandoffSummary, HandoffTrigger
@@ -105,7 +106,7 @@ def create_app(
     if len(approval_token) < 16:
         raise ValueError("approval token too short")
     svc = HandoffService(config)
-    app = FastAPI(title="Cross-Agent Handoff", version="0.1.0")
+    app = FastAPI(title="Cross-Agent Handoff", version=__version__)
     app.state.service = svc
     app.state.approval_token = approval_token
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts or LOCAL_HOSTS)
